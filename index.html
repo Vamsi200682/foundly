@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Foundly — Lost &amp; Found</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2925;
+      --muted: #748078;
+      --line: #e6ebe7;
+      --paper: #ffffff;
+      --canvas: #f5f7f4;
+      --green: #245c47;
+      --green-light: #eaf3ed;
+      --orange: #a5532a;
+      --orange-light: #fbefe8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(6.5vw, 24px);
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -0.7px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--green);
+      color: white;
+      font-size: 16px;
+    }
+
+    .topbar-note {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 550;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 58px 0 80px;
+    }
+
+    .intro { max-width: 620px; }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 5vw, 54px);
+      line-height: 1.06;
+      letter-spacing: -2.8px;
+    }
+
+    .intro-copy {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .search-panel {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.7fr) repeat(3, minmax(135px, 1fr)) auto;
+      gap: 12px;
+      margin: 34px 0 32px;
+      padding: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      box-shadow: 0 8px 24px rgb(31 48 39 / 4%);
+    }
+
+    .search-wrap { position: relative; }
+
+    .search-icon {
+      position: absolute;
+      top: 50%;
+      left: 15px;
+      width: 18px;
+      height: 18px;
+      color: #849087;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    input, select {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    input { padding: 0 14px 0 43px; }
+    select { padding: 0 36px 0 14px; cursor: pointer; }
+    input::placeholder { color: #9aa39c; }
+    input:focus, select:focus {
+      border-color: #6b947f;
+      box-shadow: 0 0 0 3px rgb(36 92 71 / 10%);
+    }
+
+    .clear-button {
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--green);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .clear-button:hover {
+      border-color: #c6d7cc;
+      background: var(--green-light);
+    }
+
+    .clear-button:focus-visible {
+      outline: 3px solid rgb(36 92 71 / 20%);
+      outline-offset: 2px;
+    }
+
+    .clear-button[hidden] { display: none; }
+
+    .results-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .results-heading h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+    }
+
+    #result-count {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .item-card {
+      min-height: 184px;
+      padding: 20px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgb(31 48 39 / 7%);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 19px;
+    }
+
+    .category {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .status {
+      padding: 6px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .status.lost { background: var(--orange-light); color: var(--orange); }
+    .status.found { background: var(--green-light); color: var(--green); }
+
+    .item-card h3 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      letter-spacing: -0.35px;
+    }
+
+    .item-detail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .item-detail svg {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      color: #919b93;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 58px 20px;
+      border: 1px dashed #d4ddd6;
+      border-radius: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .empty-state strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    footer {
+      padding: 22px 24px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      main { padding-top: 44px; }
+      .search-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .search-wrap { grid-column: 1 / -1; }
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 540px) {
+      .topbar { height: 64px; }
+      .topbar-note { font-size: 11px; }
+      main { width: min(100% - 32px, 440px); padding-top: 38px; }
+      .intro-copy { font-size: 14px; }
+      .search-panel { grid-template-columns: 1fr; margin-top: 25px; padding: 11px; }
+      .search-wrap { grid-column: auto; }
+      .clear-button { width: 100%; }
+      .card-grid { grid-template-columns: 1fr; gap: 12px; }
+      .item-card { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Foundly home">
+      <span class="brand-mark" aria-hidden="true">f</span>
+      foundly
+    </a>
+    <span class="topbar-note">A little help goes a long way.</span>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Community lost &amp; found</p>
+      <h1>Lost something?<br>It might be here.</h1>
+      <p class="intro-copy">Search recent reports from around the community. The right person might be looking for what you found.</p>
+    </section>
+
+    <section class="search-panel" aria-label="Find an item">
+      <label class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
+        <input id="search-input" type="search" placeholder="Search by item or location..." autocomplete="off" aria-label="Search items by keyword or location">
+      </label>
+      <label>
+        <select id="category-filter" aria-label="Filter by category">
+          <option value="all">All categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Bags">Bags</option>
+          <option value="Documents">Documents</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <label>
+        <select id="status-filter" aria-label="Filter by status">
+          <option value="all">Lost &amp; found</option>
+          <option value="Lost">Lost items</option>
+          <option value="Found">Found items</option>
+        </select>
+      </label>
+      <label>
+        <select id="sort-order" aria-label="Sort results by date">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </label>
+      <button id="clear-filters" class="clear-button" type="button" hidden>Clear</button>
+    </section>
+
+    <section aria-labelledby="results-title">
+      <div class="results-heading">
+        <h2 id="results-title">Recent reports</h2>
+        <span id="result-count" aria-live="polite"></span>
+      </div>
+      <div id="item-grid" class="card-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>Look out for each other — every item deserves its way home.</footer>
+
+  <script>
+    const items = [
+      { name: "Navy blue backpack", category: "Bags", location: "Central Library, 2nd floor", date: "Nov 18, 2026", status: "Lost" },
+      { name: "Wireless earbuds", category: "Electronics", location: "Riverside Park, north entrance", date: "Nov 17, 2026", status: "Found" },
+      { name: "Silver keychain with 3 keys", category: "Accessories", location: "Oak Street Coffee", date: "Nov 16, 2026", status: "Found" },
+      { name: "Green wool scarf", category: "Clothing", location: "Community Arts Center", date: "Nov 15, 2026", status: "Lost" },
+      { name: "Student ID card", category: "Documents", location: "West Hall, room 204", date: "Nov 14, 2026", status: "Found" },
+      { name: "Black water bottle", category: "Other", location: "Maple Gym, locker room", date: "Nov 13, 2026", status: "Lost" },
+      { name: "Reading glasses in a case", category: "Accessories", location: "Farmers Market, main square", date: "Nov 12, 2026", status: "Found" },
+      { name: "Red bicycle helmet", category: "Other", location: "East Campus bike racks", date: "Nov 11, 2026", status: "Lost" },
+      { name: "Laptop charger", category: "Electronics", location: "Innovation Hub, study lounge", date: "Nov 10, 2026", status: "Found" }
+    ];
+
+    const searchInput = document.querySelector("#search-input");
+    const categoryFilter = document.querySelector("#category-filter");
+    const statusFilter = document.querySelector("#status-filter");
+    const sortOrder = document.querySelector("#sort-order");
+    const clearFiltersButton = document.querySelector("#clear-filters");
+    const itemGrid = document.querySelector("#item-grid");
+    const resultCount = document.querySelector("#result-count");
+
+    function renderItems() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const category = categoryFilter.value;
+      const status = statusFilter.value;
+      const filteredItems = items.filter((item) => {
+        const matchesKeyword = `${item.name} ${item.location} ${item.category} ${item.status}`.toLowerCase().includes(keyword);
+        const matchesCategory = category === "all" || item.category === category;
+        const matchesStatus = status === "all" || item.status === status;
+        return matchesKeyword && matchesCategory && matchesStatus;
+      }).sort((first, second) => {
+        const dateDifference = Date.parse(first.date) - Date.parse(second.date);
+        return sortOrder.value === "newest" ? -dateDifference : dateDifference;
+      });
+
+      resultCount.textContent = `${filteredItems.length} ${filteredItems.length === 1 ? "result" : "results"}`;
+      clearFiltersButton.hidden = !keyword && category === "all" && status === "all" && sortOrder.value === "newest";
+      if (filteredItems.length === 0) {
+        itemGrid.innerHTML = '<div class="empty-state"><strong>No matching items</strong>Try a different keyword or category.</div>';
+        return;
+      }
+
+      itemGrid.innerHTML = filteredItems.map((item) => {
+        const statusClass = item.status.toLowerCase();
+        return `
+          <article class="item-card">
+            <div class="card-top">
+              <span class="category">${item.category}</span>
+              <span class="status ${statusClass}">${item.status}</span>
+            </div>
+            <h3>${item.name}</h3>
+            <div class="item-detail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="2.5"></circle>
+              </svg>
+              <span>${item.location}</span>
+            </div>
+            <div class="item-detail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="16" rx="2"></rect>
+                <path d="M16 3v4M8 3v4M3.5 10h17"></path>
+              </svg>
+              <span>${item.date}</span>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    searchInput.addEventListener("input", renderItems);
+    categoryFilter.addEventListener("change", renderItems);
+    statusFilter.addEventListener("change", renderItems);
+    sortOrder.addEventListener("change", renderItems);
+    clearFiltersButton.addEventListener("click", () => {
+      searchInput.value = "";
+      categoryFilter.value = "all";
+      statusFilter.value = "all";
+      sortOrder.value = "newest";
+      renderItems();
+      searchInput.focus();
+    });
+    renderItems();
+  </script>
+</body>
+</html>
